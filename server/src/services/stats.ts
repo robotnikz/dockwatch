@@ -5,6 +5,36 @@ import { getComposeContent, listStacks } from './docker.js';
 
 const execFileAsync = promisify(execFile);
 
+/**
+ * `docker stats --no-stream` keeps the daemon busy for about two seconds. Every open
+ * browser tab polls it, so share one result between callers for a few seconds and
+ * let concurrent callers wait for the same run.
+ */
+const STATS_CACHE_MS = 4_000;
+
+function shared<T>(fn: () => Promise<T>, ttlMs: number) {
+  let value: { at: number; data: T } | null = null;
+  let running: Promise<T> | null = null;
+  const get = async (): Promise<T> => {
+    if (value && Date.now() - value.at < ttlMs) return value.data;
+    if (running) return running;
+    running = fn()
+      .then((data) => {
+        value = { at: Date.now(), data };
+        return data;
+      })
+      .finally(() => {
+        running = null;
+      });
+    return running;
+  };
+  get.reset = () => {
+    value = null;
+    running = null;
+  };
+  return get;
+}
+
 async function getStackContainerCounts(): Promise<{ running: number; total: number }> {
   const stacks = await listStacks();
   if (stacks.length === 0) {
@@ -56,7 +86,7 @@ export interface ContainerStats {
 }
 
 /** Get live stats for all running containers (single snapshot) */
-export async function getAllContainerStats(): Promise<ContainerStats[]> {
+async function readAllContainerStats(): Promise<ContainerStats[]> {
   const [statsRes, psRes] = await Promise.all([
     execFileAsync('docker', [
       'stats', '--no-stream', '--format',
@@ -100,7 +130,7 @@ export async function getAllContainerStats(): Promise<ContainerStats[]> {
 }
 
 /** Get host system info */
-export async function getHostInfo(): Promise<{
+async function readHostInfo(): Promise<{
   containers_running: number;
   containers_total: number;
   stack_containers_running: number;
@@ -136,4 +166,23 @@ export async function getHostInfo(): Promise<{
     memory_total: memGB,
     memory_total_bytes: memBytes,
   };
+}
+
+const sharedContainerStats = shared(readAllContainerStats, STATS_CACHE_MS);
+const sharedHostInfo = shared(readHostInfo, STATS_CACHE_MS);
+
+/** Get live stats for all running containers (single snapshot, shared for a few seconds) */
+export function getAllContainerStats(): Promise<ContainerStats[]> {
+  return sharedContainerStats();
+}
+
+/** Get host system info (shared for a few seconds) */
+export function getHostInfo(): ReturnType<typeof readHostInfo> {
+  return sharedHostInfo();
+}
+
+/** Test helper: forget cached results. */
+export function resetStatsCache(): void {
+  sharedContainerStats.reset();
+  sharedHostInfo.reset();
 }

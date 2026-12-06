@@ -55,7 +55,8 @@ export function getRegistryBasicAuth(registry: string, configPath = dockerConfig
   return null;
 }
 
-const REGISTRY_REQUEST_TIMEOUT_MS = 7_000;
+// lscr.io answers via a redirect to ghcr.io and regularly needs more than 7 s.
+const REGISTRY_REQUEST_TIMEOUT_MS = 15_000;
 const REGISTRY_REQUEST_ATTEMPTS = 3;
 
 const DEFAULT_ALLOWED_REGISTRIES = [

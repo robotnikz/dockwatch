@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getStats, getStacks, getStackResources, updateServiceResources, stackLogs, type ContainerStats, type HostInfo } from '../api';
 import LogModal from './LogModal';
+import { useVisibleInterval } from '../hooks/useVisibleInterval';
 
 type ContainerUpdateMeta = {
   stack: string;
@@ -76,15 +77,8 @@ export default function StatsPanel() {
   }, [refresh, refreshUpdateMeta]);
 
   // Live refresh every 5 seconds
-  useEffect(() => {
-    const id = setInterval(refresh, 5_000);
-    return () => clearInterval(id);
-  }, [refresh]);
-
-  useEffect(() => {
-    const id = setInterval(refreshUpdateMeta, 20_000);
-    return () => clearInterval(id);
-  }, [refreshUpdateMeta]);
+  useVisibleInterval(refresh, 5_000);
+  useVisibleInterval(refreshUpdateMeta, 20_000);
 
   const togglePolicy = async (containerName: string, policy: 'check' | 'auto') => {
     const meta = updateMeta[containerName];

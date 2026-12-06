@@ -267,7 +267,7 @@ export default function StackEditor() {
       fetchStackInfo();
       fetchLogs();
       const interval = setInterval(() => {
-        if (!isEditing) {
+        if (!isEditing && !document.hidden) {
             Promise.all([getStacks(), getUpdates()]).then(([stacks, allUpdates]) => {
                 const found = stacks.find(s => s.name === name);
                 if (found) setStackData(found);
