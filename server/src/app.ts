@@ -15,6 +15,7 @@ import metaRouter from './routes/meta.js';
 import cleanupRouter from './routes/cleanup.js';
 import authRouter from './routes/auth.js';
 import { apiRateLimitOptions } from './middleware/apiRateLimit.js';
+import { sameOriginGuard } from './middleware/sameOrigin.js';
 import { getAuthenticatedUsernameFromToken, getSessionTokenFromCookieHeader, isAuthEnabled } from './services/auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -100,8 +101,10 @@ export function createApp() {
   });
 
   app.use(cors(createCorsOptions()));
-  app.use(express.json({ limit: '1mb' }));
   app.use('/api', apiRateLimit);
+  // Reject cross-site state changes before the body is parsed or any route runs.
+  app.use('/api', sameOriginGuard);
+  app.use(express.json({ limit: '1mb' }));
   app.use('/api/auth', authRouter);
 
   // Unauthenticated liveness endpoint for container / orchestrator health checks.

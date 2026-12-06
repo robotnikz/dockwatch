@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { getStacks, getAppVersionStatus, triggerSelfUpdate, type AppVersionStatus, type Stack } from '../api';
 import ConfirmModal from './ConfirmModal';
+import { useVisibleInterval } from '../hooks/useVisibleInterval';
 
 export default function Sidebar({
   authEnabled,
@@ -41,12 +42,13 @@ export default function Sidebar({
     };
 
     window.addEventListener('dockwatch:stacks-changed', onStacksChanged);
-    const id = setInterval(fetchStacks, 10000); // 10s auto-refresh for sidebar
     return () => {
-      clearInterval(id);
       window.removeEventListener('dockwatch:stacks-changed', onStacksChanged);
     };
   }, []);
+
+  // 10s auto-refresh for the sidebar, paused while the tab is hidden
+  useVisibleInterval(fetchStacks, 10_000);
 
   useEffect(() => {
     fetchAppVersion(true);

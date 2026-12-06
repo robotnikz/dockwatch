@@ -148,54 +148,151 @@ function isUpdateCheckExcluded(labels: unknown): boolean {
   return false;
 }
 
+/** Move the comment above a node that is about to be removed onto the node that follows it. */
+function keepCommentBefore(items: any[], index: number): void {
+  const removed = items[index];
+  const comment = removed?.key?.commentBefore ?? removed?.commentBefore;
+  if (!comment) return;
+  const next = items[index + 1];
+  const target = next && (isScalar(next) ? next : next.key && typeof next.key === 'object' ? next.key : null);
+  if (target) {
+    target.commentBefore = target.commentBefore ? `${comment}\n${target.commentBefore}` : comment;
+  }
+}
+
 /**
  * Add or remove a `key=true` label on a service node, keeping the label syntax (list or
- * map) and every other label untouched.
+ * map), the position of the label and every other label untouched. Returns whether the
+ * document changed.
  */
-function setBooleanLabel(doc: Document, service: YAMLMap, key: string, enabled: boolean): void {
+function setBooleanLabel(doc: Document, service: YAMLMap, key: string, enabled: boolean): boolean {
   const labels = service.get('labels', true);
 
   if (isSeq(labels)) {
-    labels.items = labels.items.filter((item) => {
+    const index = labels.items.findIndex((item) => {
       const value = isScalar(item) ? item.value : item;
-      return !(typeof value === 'string' && value.trim().startsWith(`${key}=`));
+      return typeof value === 'string' && value.trim().startsWith(`${key}=`);
     });
-    if (enabled) labels.add(`${key}=true`);
-    if (labels.items.length === 0) service.delete('labels');
-    return;
+    if (index >= 0) {
+      const item = labels.items[index];
+      const current = String(isScalar(item) ? item.value : item).trim().slice(key.length + 1).trim().toLowerCase();
+      if (enabled) {
+        if (current === 'true') return false;
+        if (isScalar(item)) item.value = `${key}=true`;
+        else labels.items[index] = doc.createNode(`${key}=true`);
+        return true;
+      }
+      keepCommentBefore(labels.items, index);
+      labels.items.splice(index, 1);
+      if (labels.items.length === 0) service.delete('labels');
+      return true;
+    }
+    if (!enabled) return false;
+    labels.add(`${key}=true`);
+    return true;
   }
 
   if (isMap(labels)) {
-    labels.delete(key);
-    if (enabled) labels.set(key, 'true');
-    if (labels.items.length === 0) service.delete('labels');
-    return;
+    const index = labels.items.findIndex((pair) => (isScalar(pair.key) ? pair.key.value : pair.key) === key);
+    if (index >= 0) {
+      const pair = labels.items[index];
+      const current = String(isScalar(pair.value) ? pair.value.value : pair.value).trim().toLowerCase();
+      if (enabled) {
+        if (current === 'true') return false;
+        if (isScalar(pair.value)) pair.value.value = 'true';
+        else pair.value = doc.createNode('true');
+        return true;
+      }
+      keepCommentBefore(labels.items, index);
+      labels.items.splice(index, 1);
+      if (labels.items.length === 0) service.delete('labels');
+      return true;
+    }
+    if (!enabled) return false;
+    labels.set(key, 'true');
+    return true;
   }
 
   if (enabled) {
     service.set('labels', doc.createNode({ [key]: 'true' }));
-  } else if (labels === null || isScalar(labels)) {
-    service.delete('labels');
+    return true;
   }
+  if (labels === null || isScalar(labels)) {
+    if (service.has('labels')) {
+      service.delete('labels');
+      return true;
+    }
+  }
+  return false;
 }
 
-function setOrDelete(doc: Document, path: string[], value: string | undefined): void {
+/** Set or remove a scalar; leaves the node (and its quoting) alone when the value is unchanged. */
+function setOrDelete(doc: Document, path: string[], value: string | undefined): boolean {
+  const current = doc.getIn(path, true);
   if (value) {
-    doc.setIn(path, value);
-  } else if (doc.hasIn(path)) {
-    doc.deleteIn(path);
+    const currentValue = isScalar(current) ? current.value : current;
+    if (currentValue !== undefined && currentValue !== null && String(currentValue) === value) return false;
+    if (isScalar(current)) {
+      current.value = value;
+    } else {
+      doc.setIn(path, value);
+    }
+    return true;
   }
+  if (doc.hasIn(path)) {
+    doc.deleteIn(path);
+    return true;
+  }
+  return false;
 }
 
-function deleteIfEmptyMap(doc: Document, path: string[]): void {
+/**
+ * One resource value can live in several compose fields (deploy.resources.* and the
+ * service-level shorthand). Update the fields that already exist; only when none exists
+ * yet, write all of them. This way saving a dialog never adds a second notation to a
+ * service that consistently uses one.
+ */
+function setResourceField(doc: Document, paths: string[][], value: string | undefined): boolean {
+  const present = paths.filter((path) => doc.hasIn(path));
+  const targets = value ? (present.length > 0 ? present : paths) : present;
+  let changed = false;
+  for (const path of targets) {
+    if (setOrDelete(doc, path, value)) changed = true;
+  }
+  return changed;
+}
+
+function deleteIfEmptyMap(doc: Document, path: string[]): boolean {
   const node = doc.getIn(path, true);
-  if (isMap(node) && node.items.length === 0) doc.deleteIn(path);
+  if (isMap(node) && node.items.length === 0) {
+    doc.deleteIn(path);
+    return true;
+  }
+  return false;
 }
 
 /** Get current resource config for a specific service in a stack */
 export function getResourcesFromYaml(yamlContent: string, serviceName: string): ResourceConfig {
   const doc = parseSafeYaml(yamlContent);
   return getResourcesFromDoc(doc, serviceName);
+}
+
+/**
+ * The YAML printer normalises spacing (e.g. "image: x  # note" becomes "image: x # note").
+ * Put back the original text of every line that is the same apart from such spacing,
+ * so a save only shows the lines that really changed.
+ */
+function restoreUntouchedLines(original: string, output: string): string {
+  const normalise = (line: string) => line.replace(/\s+#/g, ' #').replace(/\s+$/, '');
+  const originals = new Map<string, string>();
+  for (const line of original.split('\n')) {
+    const key = normalise(line);
+    if (!originals.has(key)) originals.set(key, line);
+  }
+  return output
+    .split('\n')
+    .map((line) => originals.get(normalise(line)) ?? line)
+    .join('\n');
 }
 
 /**
@@ -216,28 +313,30 @@ export function setResourcesInYaml(yamlContent: string, serviceName: string, con
   const normalized = normalizeConfig(config);
   const svc = ['services', serviceName];
 
+  let changed = false;
+
   // Update-exclusion is represented as compose label.
-  setBooleanLabel(doc, service, 'dockwatch.update.exclude', Boolean(normalized.update_excluded));
-  setBooleanLabel(doc, service, 'dockwatch.update.check.exclude', Boolean(normalized.update_check_excluded));
+  if (setBooleanLabel(doc, service, 'dockwatch.update.exclude', Boolean(normalized.update_excluded))) changed = true;
+  if (setBooleanLabel(doc, service, 'dockwatch.update.check.exclude', Boolean(normalized.update_check_excluded))) changed = true;
 
   // Limits (deploy.resources plus the compatible service-level fields)
-  setOrDelete(doc, [...svc, 'deploy', 'resources', 'limits', 'cpus'], normalized.limits_cpus);
-  setOrDelete(doc, [...svc, 'cpus'], normalized.limits_cpus);
-  setOrDelete(doc, [...svc, 'deploy', 'resources', 'limits', 'memory'], normalized.limits_memory);
-  setOrDelete(doc, [...svc, 'mem_limit'], normalized.limits_memory);
+  const res = [...svc, 'deploy', 'resources'];
+  if (setResourceField(doc, [[...res, 'limits', 'cpus'], [...svc, 'cpus']], normalized.limits_cpus)) changed = true;
+  if (setResourceField(doc, [[...res, 'limits', 'memory'], [...svc, 'mem_limit']], normalized.limits_memory)) changed = true;
 
-  // Reservations
-  setOrDelete(doc, [...svc, 'deploy', 'resources', 'reservations', 'cpus'], normalized.reservations_cpus);
-  setOrDelete(doc, [...svc, 'deploy', 'resources', 'reservations', 'memory'], normalized.reservations_memory);
-  setOrDelete(doc, [...svc, 'mem_reservation'], normalized.reservations_memory);
+  // Reservations (there is no service-level shorthand for a CPU reservation)
+  if (setResourceField(doc, [[...res, 'reservations', 'cpus']], normalized.reservations_cpus)) changed = true;
+  if (setResourceField(doc, [[...res, 'reservations', 'memory'], [...svc, 'mem_reservation']], normalized.reservations_memory)) changed = true;
 
   // Clean up empty objects
-  deleteIfEmptyMap(doc, [...svc, 'deploy', 'resources', 'limits']);
-  deleteIfEmptyMap(doc, [...svc, 'deploy', 'resources', 'reservations']);
-  deleteIfEmptyMap(doc, [...svc, 'deploy', 'resources']);
-  deleteIfEmptyMap(doc, [...svc, 'deploy']);
+  if (deleteIfEmptyMap(doc, [...svc, 'deploy', 'resources', 'limits'])) changed = true;
+  if (deleteIfEmptyMap(doc, [...svc, 'deploy', 'resources', 'reservations'])) changed = true;
+  if (deleteIfEmptyMap(doc, [...svc, 'deploy', 'resources'])) changed = true;
+  if (deleteIfEmptyMap(doc, [...svc, 'deploy'])) changed = true;
 
-  return doc.toString({ lineWidth: 0 });
+  // Nothing to do: hand back the file byte for byte (no reformatting of untouched files).
+  if (!changed) return yamlContent;
+  return restoreUntouchedLines(yamlContent, doc.toString({ lineWidth: 0, flowCollectionPadding: false }));
 }
 
 /** Get all services and their resource configs for a stack */
@@ -263,12 +362,11 @@ export async function updateServiceResources(
 ): Promise<string> {
   const content = await getComposeContent(stackName);
   const newContent = setResourcesInYaml(content, serviceName, config);
-  if (newContent !== content) {
-    try {
-      await snapshotStack(stackName, { content, env: await getEnvContent(stackName) });
-    } catch (err) {
-      console.warn('[Resources] Could not save previous version of stack', stackName, err);
-    }
+  if (newContent === content) return content;
+  try {
+    await snapshotStack(stackName, { content, env: await getEnvContent(stackName) });
+  } catch (err) {
+    console.warn('[Resources] Could not save previous version of stack', stackName, err);
   }
   await saveComposeContent(stackName, newContent);
   return newContent;

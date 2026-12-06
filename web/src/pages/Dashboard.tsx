@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getStacks, getUpdates, triggerCheck, type Stack, type UpdateStatus } from '../api';
 import StatsPanel from '../components/StatsPanel';
+import { useVisibleInterval } from '../hooks/useVisibleInterval';
 
 export default function Dashboard() {
   const [stacks, setStacks] = useState<Stack[]>([]);
@@ -27,10 +28,7 @@ export default function Dashboard() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  useEffect(() => {
-    const id = setInterval(refresh, 30_000);
-    return () => clearInterval(id);
-  }, [refresh]);
+  useVisibleInterval(refresh, 30_000);
 
   const handleCheckUpdates = async () => {
     setChecking(true);
