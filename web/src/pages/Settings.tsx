@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getSchedulerEvents, getSettings, resetSchedulerEvents, saveSettings, testWebhook, type SchedulerEvent } from '../api';
+import PageHeader from '../components/PageHeader';
+import Switch from '../components/Switch';
 
 type ScheduleMode = 'disabled' | 'daily' | 'weekly' | 'monthly' | 'custom';
 
@@ -169,11 +171,13 @@ export default function Settings() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <div className="pb-4 border-b border-dock-border/50">
-        <p className="text-[11px] uppercase tracking-[0.26em] text-dock-muted">System Configuration</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-white">Settings</h1>
-      </div>
+    <div className="max-w-[1400px] mx-auto space-y-6">
+      <PageHeader
+        eyebrow="System Configuration"
+        title="Settings"
+        description="Notifications, update checks and the DockWatch account."
+      />
+      <div className="max-w-3xl space-y-6">
 
       {message && (
         <div className={`rounded-xl px-4 py-3 text-sm font-medium ${message.tone === 'success' ? 'bg-dock-green/10 text-dock-green border border-dock-green/20' : 'bg-dock-red/10 text-dock-red border border-dock-red/20'}`}>
@@ -408,6 +412,7 @@ export default function Settings() {
           {saving ? 'Saving...' : 'Save Settings'}
         </button>
       </form>
+      </div>
     </div>
   );
 }
@@ -424,19 +429,12 @@ function ToggleRow({
   onToggle: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-dock-border/60 bg-dock-bg/25 px-3 py-2.5">
+    <div className="flex items-center justify-between gap-4 rounded-xl border border-dock-border/60 bg-dock-bg/25 px-3 py-2.5">
       <div>
         <div className="text-sm font-medium text-white">{label}</div>
         <div className="text-xs text-dock-muted">{description}</div>
       </div>
-      <button
-        type="button"
-        onClick={onToggle}
-        className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${checked ? 'bg-dock-accent/80' : 'bg-dock-border/70'}`}
-        aria-pressed={checked}
-      >
-        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
-      </button>
+      <Switch label={label} checked={checked} onChange={() => onToggle()} />
     </div>
   );
 }

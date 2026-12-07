@@ -308,7 +308,34 @@ describe('stacks routes', () => {
     expect(notFoundRes.body.error).toContain('Stack not found: missing');
   });
 
+  it('returns 404 when deleting a stack that does not exist', async () => {
+    mocks.stackExists.mockResolvedValue(false);
+
+    const res = await request(buildApp()).delete('/stacks/missing');
+
+    expect(res.status).toBe(404);
+    expect(mocks.deleteStack).not.toHaveBeenCalled();
+  });
+
+  it('rejects a YAML alias bomb on save', async () => {
+    mocks.stackExists.mockResolvedValue(false);
+    const levels = ['a: &a ["x","x","x","x","x","x","x","x","x"]'];
+    for (let i = 1; i <= 8; i += 1) {
+      const prev = String.fromCharCode(96 + i);
+      const cur = String.fromCharCode(97 + i);
+      levels.push(`${cur}: &${cur} [${Array(9).fill(`*${prev}`).join(',')}]`);
+    }
+    const content = `${levels.join('\n')}\nservices: {}\n`;
+
+    const res = await request(buildApp()).put('/stacks/bomb').send({ content, create: true });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('Invalid YAML');
+    expect(mocks.saveComposeContent).not.toHaveBeenCalled();
+  });
+
   it('deletes stack and unregisters it', async () => {
+    mocks.stackExists.mockResolvedValue(true);
     mocks.deleteStack.mockResolvedValue(undefined);
     mocks.removeStack.mockReturnValue(undefined);
 

@@ -9,6 +9,8 @@ import {
   type CleanupRunResult,
 } from '../api';
 import ConfirmModal from '../components/ConfirmModal';
+import PageHeader from '../components/PageHeader';
+import Switch from '../components/Switch';
 
 const defaultConfig: CleanupConfig = {
   scheduleEnabled: false,
@@ -150,21 +152,21 @@ export default function CleanupPage() {
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-6">
-      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-        <div className="space-y-2">
-          <p className="text-[11px] uppercase tracking-[0.26em] text-dock-muted">Maintenance</p>
-          <h1 className="text-3xl font-bold tracking-tight text-white">Cleanup Scheduler</h1>
-          <p className="text-sm text-dock-muted">Automated Docker prune jobs with all-time stats and manual run control.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowResetConfirm(true)}
-          disabled={saving || running}
-          className="rounded-xl border border-dock-red/40 bg-dock-red/10 px-5 py-3 text-sm font-bold text-dock-red transition hover:bg-dock-red/20 disabled:opacity-50"
-        >
-          Reset Statistics
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="Maintenance"
+        title="Cleanup Scheduler"
+        description="Automated Docker prune jobs with all-time stats and manual run control."
+        actions={(
+          <button
+            type="button"
+            onClick={() => setShowResetConfirm(true)}
+            disabled={saving || running}
+            className="btn-danger"
+          >
+            Reset Statistics
+          </button>
+        )}
+      />
 
       {message && (
         <div className={`rounded-xl px-4 py-3 text-sm font-medium ${message.tone === 'success' ? 'bg-dock-green/10 text-dock-green border border-dock-green/20' : 'bg-dock-red/10 text-dock-red border border-dock-red/20'}`}>
@@ -191,11 +193,11 @@ export default function CleanupPage() {
 
         <div className="mt-4 grid gap-3 md:grid-cols-2 text-sm text-dock-muted">
           <div className="rounded-xl border border-dock-border/50 bg-dock-bg/20 p-3">
-            <div className="uppercase tracking-[0.16em] text-[11px]">First Run</div>
+            <div className="uppercase tracking-[0.14em] text-xs">First Run</div>
             <div className="mt-1 text-white font-medium">{formatDateTime(stats?.firstRunAt || null)}</div>
           </div>
           <div className="rounded-xl border border-dock-border/50 bg-dock-bg/20 p-3">
-            <div className="uppercase tracking-[0.16em] text-[11px]">Last Run</div>
+            <div className="uppercase tracking-[0.14em] text-xs">Last Run</div>
             <div className="mt-1 text-white font-medium">{formatDateTime(stats?.lastRunAt || null)}</div>
           </div>
         </div>
@@ -209,7 +211,8 @@ export default function CleanupPage() {
             <div className="text-sm text-white font-medium">Enable automatic schedule</div>
             <div className="text-xs text-dock-muted">Runs docker prune based on frequency and time.</div>
           </div>
-          <Toggle
+          <Switch
+            label="Enable automatic schedule"
             checked={config.scheduleEnabled}
             onChange={(value) => setConfig((prev) => ({ ...prev, scheduleEnabled: value }))}
           />
@@ -217,7 +220,7 @@ export default function CleanupPage() {
 
         <div className="grid gap-3 md:grid-cols-2">
           <label className="rounded-xl border border-dock-border/50 bg-dock-bg/20 p-3 text-sm text-dock-text">
-            <div className="mb-2 text-xs uppercase tracking-[0.16em] text-dock-muted">Frequency</div>
+            <div className="mb-2 text-xs uppercase tracking-[0.14em] text-dock-muted">Frequency</div>
             <select
               value={config.scheduleFrequency}
               onChange={(e) => setConfig((prev) => ({ ...prev, scheduleFrequency: e.target.value as CleanupConfig['scheduleFrequency'] }))}
@@ -230,7 +233,7 @@ export default function CleanupPage() {
           </label>
 
           <label className="rounded-xl border border-dock-border/50 bg-dock-bg/20 p-3 text-sm text-dock-text">
-            <div className="mb-2 text-xs uppercase tracking-[0.16em] text-dock-muted">Time</div>
+            <div className="mb-2 text-xs uppercase tracking-[0.14em] text-dock-muted">Time</div>
             <input
               type="time"
               value={config.scheduleTime}
@@ -258,7 +261,8 @@ export default function CleanupPage() {
                 <div className="text-sm text-white font-medium">Protection Mode</div>
                 <div className="text-xs text-dock-muted">Protect labeled images and volumes from prune. Recommended.</div>
               </div>
-              <Toggle
+              <Switch
+                label="Protection Mode"
                 checked={config.protectionEnabled}
                 onChange={(value) => setConfig((prev) => ({ ...prev, protectionEnabled: value }))}
               />
@@ -293,7 +297,7 @@ export default function CleanupPage() {
             {config.protectionEnabled ? (
               <div className="grid gap-3 md:grid-cols-2">
                 <label className="rounded-xl border border-dock-border/50 bg-dock-bg/20 p-3 text-sm text-dock-text">
-                  <div className="mb-2 text-xs uppercase tracking-[0.16em] text-dock-muted">Protected Image Labels</div>
+                  <div className="mb-2 text-xs uppercase tracking-[0.14em] text-dock-muted">Protected Image Labels</div>
                   <input
                     type="text"
                     value={protectedImageLabelsText}
@@ -307,7 +311,7 @@ export default function CleanupPage() {
                 </label>
 
                 <label className="rounded-xl border border-dock-border/50 bg-dock-bg/20 p-3 text-sm text-dock-text">
-                  <div className="mb-2 text-xs uppercase tracking-[0.16em] text-dock-muted">Protected Volume Labels</div>
+                  <div className="mb-2 text-xs uppercase tracking-[0.14em] text-dock-muted">Protected Volume Labels</div>
                   <input
                     type="text"
                     value={protectedVolumeLabelsText}
@@ -388,7 +392,7 @@ export default function CleanupPage() {
 function StatTile({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <div className="rounded-xl border border-dock-border/60 bg-dock-bg/24 p-3">
-      <div className="text-[11px] uppercase tracking-[0.2em] text-dock-muted">{label}</div>
+      <div className="text-xs uppercase tracking-[0.14em] text-dock-muted">{label}</div>
       <div className={`mt-2 text-2xl font-bold ${color}`}>{value}</div>
     </div>
   );
@@ -397,7 +401,7 @@ function StatTile({ label, value, color }: { label: string; value: string; color
 function InfoCell({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-dock-border/60 bg-dock-bg/24 px-3 py-2">
-      <div className="text-[11px] uppercase tracking-[0.2em] text-dock-muted">{label}</div>
+      <div className="text-xs uppercase tracking-[0.14em] text-dock-muted">{label}</div>
       <div className="mt-1 text-white font-medium">{value}</div>
     </div>
   );
@@ -407,20 +411,8 @@ function ToggleRow({ label, checked, onChange }: { label: string; checked: boole
   return (
     <div className="flex items-center justify-between rounded-xl border border-dock-border/50 bg-dock-bg/20 px-4 py-3">
       <span className="text-sm text-white">{label}</span>
-      <Toggle checked={checked} onChange={onChange} />
+      <Switch label={label} checked={checked} onChange={onChange} />
     </div>
   );
 }
 
-function Toggle({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-7 w-12 items-center rounded-full transition ${checked ? 'bg-dock-green/80' : 'bg-dock-border/70'}`}
-      aria-pressed={checked}
-    >
-      <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
-    </button>
-  );
-}

@@ -57,7 +57,7 @@ export default function DockerRunConverter({ onUseCompose }: Props) {
       <div className="rounded-[28px] border border-dock-border/70 bg-dock-card/85 p-5 shadow-dock">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.22em] text-dock-muted">Command Input</p>
+            <p className="text-xs uppercase tracking-[0.14em] text-dock-muted">Command Input</p>
             <h3 className="mt-1 text-2xl font-bold tracking-tight text-white">docker run</h3>
           </div>
           <button
@@ -109,7 +109,7 @@ export default function DockerRunConverter({ onUseCompose }: Props) {
           )}
 
           <div className="rounded-3xl border border-dock-border/70 bg-dock-panel/55 p-4">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-dock-muted">Supported Mapping</p>
+            <p className="text-xs uppercase tracking-[0.14em] text-dock-muted">Supported Mapping</p>
             <p className="mt-2 text-sm leading-6 text-dock-muted">
               Ports, volumes, environment variables, labels, networks, capabilities, devices, DNS, restart policy,
               resource limits and common runtime flags are converted into compose-friendly output.
@@ -121,7 +121,7 @@ export default function DockerRunConverter({ onUseCompose }: Props) {
       <div className="rounded-[28px] border border-dock-border/70 bg-dock-card/85 p-5 shadow-dock">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.22em] text-dock-muted">Output</p>
+            <p className="text-xs uppercase tracking-[0.14em] text-dock-muted">Output</p>
             <h3 className="mt-1 text-2xl font-bold tracking-tight text-white">compose.yaml</h3>
           </div>
           <div className="flex flex-wrap gap-2">

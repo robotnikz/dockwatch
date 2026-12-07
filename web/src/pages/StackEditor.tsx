@@ -6,6 +6,8 @@ import { parseDocument } from 'yaml';
 import ServiceConfigurator from '../components/ServiceConfigurator';
 import ConfirmModal from '../components/ConfirmModal';
 import AppModal from '../components/AppModal';
+import Icon from '../components/Icon';
+import { highlightYaml } from '../lib/yamlHighlight';
 
 const ansiUp = new AnsiUp();
 
@@ -113,28 +115,6 @@ const TEMPLATE = `services:
       - "8080:80"
     restart: unless-stopped
 `;
-
-function escapeHtml(input: string): string {
-  return input
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function highlightYaml(input: string): string {
-  return input
-    .split('\n')
-    .map((line) => {
-      let html = escapeHtml(line);
-      html = html.replace(/(#.*)$/g, '<span class="yaml-comment">$1</span>');
-      html = html.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g, '<span class="yaml-string">$1</span>');
-      html = html.replace(/^(\s*-\s*)?([A-Za-z0-9_.-]+)(\s*:)/, '$1<span class="yaml-key">$2</span>$3');
-      html = html.replace(/\b(true|false|yes|no|on|off|null)\b/gi, '<span class="yaml-bool">$1</span>');
-      html = html.replace(/\b\d+(?:\.\d+)?\b/g, '<span class="yaml-number">$&</span>');
-      return html;
-    })
-    .join('\n');
-}
 
 /** Update-cache contexts look like "stack/service, other/service". */
 function contextIncludes(context: string | undefined, stackName: string, serviceName: string): boolean {
@@ -559,7 +539,7 @@ export default function StackEditor() {
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
           {!isNew && (
-            <span className={`px-3 py-1 rounded-full text-xs font-bold ${isActive ? 'bg-dock-accent text-dock-bg' : 'bg-dock-border text-white'}`}>
+            <span className={`px-3 py-1 rounded-full text-xs font-bold ${isActive ? 'bg-dock-accent/20 text-dock-accent' : 'bg-dock-border text-dock-muted'}`}>
               {isActive ? 'active' : 'inactive'}
             </span>
           )}
@@ -579,7 +559,8 @@ export default function StackEditor() {
         <div className="flex flex-wrap gap-2">
           {isEditing ? (
             <>
-              <button onClick={handleSave} disabled={!!actionLoading} className="rounded-xl bg-dock-text px-4 py-2 text-sm font-bold text-dock-bg transition hover:bg-white disabled:opacity-50">
+              <button onClick={handleSave} disabled={!!actionLoading} className="btn-primary">
+                <Icon name={isNew ? 'plus' : 'save'} />
                 {actionLoading === 'save' ? (isNew ? 'Creating...' : 'Saving...') : (isNew ? 'Create Stack' : 'Save')}
               </button>
               {!isNew && (
@@ -590,47 +571,44 @@ export default function StackEditor() {
                     fetchStackInfo();
                   }}
                   disabled={!!actionLoading}
-                  className="rounded-xl bg-dock-panel px-4 py-2 text-sm font-bold text-white transition hover:bg-dock-border disabled:opacity-50"
+                  className="btn-secondary"
                 >
+                  <Icon name="close" />
                   Cancel
                 </button>
               )}
               {!isNew && (
-                <button onClick={openHistory} disabled={!!actionLoading} className="rounded-xl bg-dock-panel px-4 py-2 text-sm font-bold text-white transition hover:bg-dock-border disabled:opacity-50">
+                <button onClick={openHistory} disabled={!!actionLoading} className="btn-secondary">
+                  <Icon name="history" />
                   History
                 </button>
               )}
             </>
           ) : (
             <>
-              <button onClick={() => setIsEditing(true)} disabled={!filesLoaded} title={filesLoaded ? undefined : 'Stack files could not be loaded'} className="flex items-center gap-2 rounded-xl bg-dock-panel px-4 py-2 text-sm font-bold text-white transition hover:bg-dock-border disabled:cursor-not-allowed disabled:opacity-50">
-                <span>✏️</span> Edit
+              <button onClick={() => setIsEditing(true)} disabled={!filesLoaded} title={filesLoaded ? undefined : 'Stack files could not be loaded'} className="btn-secondary">
+                <Icon name="edit" /> Edit
               </button>
               <button
                 disabled={!!actionLoading || !canRestart}
                 onClick={() => handleAction('restart')}
-                className="flex items-center gap-2 rounded-xl bg-dock-panel px-4 py-2 text-sm font-bold text-white transition hover:bg-dock-border disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-secondary"
               >
-                <span>🔄</span> Restart
+                <Icon name="restart" /> Restart
               </button>
-              <button disabled={!!actionLoading} onClick={() => handleAction('update')} className="flex items-center gap-2 rounded-xl bg-dock-panel px-4 py-2 text-sm font-bold text-white transition hover:bg-dock-border disabled:opacity-50">
-                <span>☁️</span> Update All
+              <button disabled={!!actionLoading} onClick={() => handleAction('update')} className="btn-secondary">
+                <Icon name="update" /> Update All
               </button>
               <button
                 disabled={!!actionLoading}
                 onClick={() => handleAction(primaryPowerAction)}
-                className={[
-                  'flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition disabled:opacity-50',
-                  isActive
-                    ? 'bg-dock-red/20 text-dock-red hover:bg-dock-red/30'
-                    : 'bg-dock-green/20 text-dock-green hover:bg-dock-green/30',
-                ].join(' ')}
+                className={isActive ? 'btn-danger' : 'btn-success'}
               >
-                <span>{isActive ? '⏹' : '▶'}</span> {primaryPowerLabel}
+                <Icon name={isActive ? 'stop' : 'start'} size={14} /> {primaryPowerLabel}
               </button>
               <div className="flex-1" />
-              <button disabled={!!actionLoading} onClick={() => handleAction('delete')} className="flex items-center gap-2 rounded-xl bg-dock-red text-dock-bg px-4 py-2 text-sm font-bold transition hover:bg-red-400 disabled:opacity-50">
-                <span>🗑️</span> Delete
+              <button disabled={!!actionLoading} onClick={() => handleAction('delete')} className="btn-danger">
+                <Icon name="delete" /> Delete
               </button>
             </>
           )}
@@ -720,16 +698,16 @@ export default function StackEditor() {
                             <div className="flex items-center gap-2">
                               <h3 className="text-lg font-medium text-white">{svc.Service}</h3>
                               {hasUpdate && (
-                                <span className="flex items-center gap-1 rounded-full bg-dock-yellow/20 px-2 py-0.5 text-[10px] font-bold text-dock-yellow animate-pulse">
-                                  <span>✨</span> UPDATE AVAILABLE
+                                <span className="flex items-center gap-1 rounded-full bg-dock-yellow/20 px-2 py-0.5 text-xs font-bold text-dock-yellow">
+                                  <Icon name="sparkles" size={12} /> Update available
                                 </span>
                               )}
                               {checkFailed && (
                                 <span
-                                  className="rounded-full bg-dock-border/50 px-2 py-0.5 text-[10px] font-semibold text-dock-muted"
+                                  className="rounded-full bg-dock-border/50 px-2 py-0.5 text-xs font-semibold text-dock-muted"
                                   title="The image could not be compared with the registry (not pulled locally, registry unreachable or not in DOCKWATCH_ALLOWED_REGISTRIES)."
                                 >
-                                  UPDATE STATUS UNKNOWN
+                                  Update check failed
                                 </span>
                               )}
                             </div>
@@ -806,7 +784,7 @@ export default function StackEditor() {
               {composeFileName}
               {isEditing ? (
                 <span
-                  className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ${yamlValidation.valid ? 'bg-dock-green/20 text-dock-green' : 'bg-dock-red/20 text-dock-red'}`}
+                  className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${yamlValidation.valid ? 'bg-dock-green/20 text-dock-green' : 'bg-dock-red/20 text-dock-red'}`}
                   title={yamlValidation.message}
                 >
                   {yamlValidation.valid ? 'valid' : 'invalid'}
@@ -844,7 +822,10 @@ export default function StackEditor() {
                 </div>
               ) : (
                 <div className="w-full flex-1 overflow-auto p-4 scrollbar-thin">
-                  <pre className="text-sm font-mono text-gray-300">{content}</pre>
+                  <pre
+                    className="text-sm font-mono leading-6 text-gray-200"
+                    dangerouslySetInnerHTML={{ __html: yamlHighlightHtml }}
+                  />
                 </div>
               )
             )}

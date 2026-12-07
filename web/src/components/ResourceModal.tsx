@@ -131,7 +131,7 @@ export default function ResourceModal({ stackName, onClose }: Props) {
           <>
             <div className="space-y-5">
               <div className="rounded-3xl border border-dock-border/70 bg-dock-panel/55 p-4">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-dock-muted">Services</p>
+                <p className="text-xs uppercase tracking-[0.14em] text-dock-muted">Services</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {serviceNames.map((serviceName) => (
                     <button
@@ -151,7 +151,7 @@ export default function ResourceModal({ stackName, onClose }: Props) {
               </div>
 
               <fieldset className="rounded-3xl border border-dock-border/70 bg-dock-panel/55 p-4">
-                <legend className="px-2 text-xs font-semibold uppercase tracking-[0.18em] text-dock-red">Limits</legend>
+                <legend className="px-2 text-xs font-semibold uppercase tracking-[0.14em] text-dock-red">Limits</legend>
                 <div className="mt-3 grid gap-4 md:grid-cols-2">
                   <ResourceInput
                     label="CPU cores"
@@ -171,7 +171,7 @@ export default function ResourceModal({ stackName, onClose }: Props) {
               </fieldset>
 
               <fieldset className="rounded-3xl border border-dock-border/70 bg-dock-panel/55 p-4">
-                <legend className="px-2 text-xs font-semibold uppercase tracking-[0.18em] text-dock-yellow">Reservations</legend>
+                <legend className="px-2 text-xs font-semibold uppercase tracking-[0.14em] text-dock-yellow">Reservations</legend>
                 <div className="mt-3 grid gap-4 md:grid-cols-2">
                   <ResourceInput
                     label="CPU cores"
@@ -229,12 +229,12 @@ export default function ResourceModal({ stackName, onClose }: Props) {
 
             <div className="space-y-4">
               <div className="rounded-3xl border border-dock-border/70 bg-dock-panel/55 p-4">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-dock-muted">Compose Preview</p>
+                <p className="text-xs uppercase tracking-[0.14em] text-dock-muted">Compose Preview</p>
                 <pre className="mt-3 overflow-x-auto rounded-2xl border border-dock-border/60 bg-black/18 p-4 text-xs text-dock-text">{currentPreview}</pre>
               </div>
 
               <div className="rounded-3xl border border-dock-border/70 bg-dock-bg/24 p-4">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-dock-muted">Current Detection</p>
+                <p className="text-xs uppercase tracking-[0.14em] text-dock-muted">Current Detection</p>
                 <dl className="mt-3 space-y-3 text-sm">
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-dock-muted">Limit CPU</dt>

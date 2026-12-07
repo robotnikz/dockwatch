@@ -3,6 +3,7 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { getStacks, getAppVersionStatus, triggerSelfUpdate, type AppVersionStatus, type Stack } from '../api';
 import ConfirmModal from './ConfirmModal';
 import { useVisibleInterval } from '../hooks/useVisibleInterval';
+import Icon from './Icon';
 
 export default function Sidebar({
   authEnabled,
@@ -107,10 +108,10 @@ export default function Sidebar({
 
   const versionBadge = (() => {
     if (!appVersion) {
-      return <span className="rounded-full bg-dock-border/40 px-2 py-0.5 text-[10px] font-semibold text-dock-muted">Checking...</span>;
+      return <span className="rounded-full bg-dock-border/40 px-2 py-0.5 text-xs font-semibold text-dock-muted">Checking...</span>;
     }
     if (appVersion.checkFailed) {
-      return <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-semibold text-rose-300">Check Failed</span>;
+      return <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-xs font-semibold text-rose-300">Check Failed</span>;
     }
     if (appVersion.updateAvailable) {
       return (
@@ -118,14 +119,14 @@ export default function Sidebar({
           href={appVersion.releaseUrl || appVersion.githubUrl || 'https://github.com/robotnikz/dockwatch'}
           target="_blank"
           rel="noreferrer"
-          className="cursor-pointer rounded-full border border-amber-400/40 bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300 transition hover:bg-amber-500/30 hover:text-amber-200"
+          className="cursor-pointer rounded-full border border-amber-400/40 bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/30 hover:text-amber-200"
           title="Open release page"
         >
           Update Available
         </a>
       );
     }
-    return <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">Up To Date</span>;
+    return <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-semibold text-emerald-300">Up To Date</span>;
   })();
 
   return (
@@ -134,7 +135,7 @@ export default function Sidebar({
         <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-cyan-300/25 bg-slate-950">
           <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_18%,rgba(30,41,59,0.7),rgba(15,23,42,0.98)_62%)]" />
           <span className="pointer-events-none absolute inset-[2px] rounded-[10px] border border-cyan-200/10" />
-          <span className="relative text-lg leading-none">🐳</span>
+          <Icon name="logo" size={20} className="relative text-cyan-300" />
         </div>
         <span className="text-xl font-bold text-white tracking-wide">DockWatch</span>
       </div>
@@ -171,7 +172,7 @@ export default function Sidebar({
                 className={`group flex items-center justify-between rounded-xl px-3 py-2.5 transition ${navActive ? 'bg-dock-panel shadow-sm' : 'hover:bg-dock-panel/50'}`}
               >
                 <div className="flex items-center gap-3 overflow-hidden">
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${isActive ? 'bg-dock-accent/20 text-dock-accent' : 'bg-dock-border/40 text-dock-muted'}`}>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-dock-accent/20 text-dock-accent' : 'bg-dock-border/40 text-dock-muted'}`}>
                     {isActive ? 'active' : 'inactive'}
                   </span>
                   <span className={`truncate text-sm font-medium ${navActive || isActive ? 'text-white' : 'text-dock-muted group-hover:text-white'}`}>
@@ -210,7 +211,7 @@ export default function Sidebar({
           </div>
           <div className="mt-2 text-sm font-medium text-white">{primaryVersionText}</div>
           {appVersion && isBranchBuild ? (
-            <div className="mt-1 text-[11px] text-dock-muted">Build: {appVersion.currentVersion}</div>
+            <div className="mt-1 text-xs text-dock-muted">Build: {appVersion.currentVersion}</div>
           ) : null}
           {appVersion?.latestVersion && appVersion.updateAvailable ? (
             <div className="mt-1 space-y-1">
@@ -225,11 +226,11 @@ export default function Sidebar({
                   {selfUpdateRunning ? 'Updating, page reloads automatically...' : 'Install update'}
                 </button>
               ) : appVersion.selfUpdate?.reason ? (
-                <div className="text-[11px] text-dock-muted" title={appVersion.selfUpdate.reason}>
+                <div className="text-xs text-dock-muted" title={appVersion.selfUpdate.reason}>
                   Update with <code>docker compose pull && docker compose up -d</code>
                 </div>
               ) : null}
-              {selfUpdateError ? <div className="text-[11px] text-rose-300">{selfUpdateError}</div> : null}
+              {selfUpdateError ? <div className="text-xs text-rose-300">{selfUpdateError}</div> : null}
             </div>
           ) : null}
           <a
@@ -250,7 +251,7 @@ export default function Sidebar({
               className="flex w-full items-center justify-between text-left"
             >
               <div>
-                <div className="text-[11px] uppercase tracking-wide text-dock-muted">User</div>
+                <div className="text-xs uppercase tracking-wide text-dock-muted">User</div>
                 <div className="text-sm font-semibold text-white">{authUsername}</div>
               </div>
               <span className="text-xs text-dock-muted">{menuOpen ? 'Hide' : 'Menu'}</span>

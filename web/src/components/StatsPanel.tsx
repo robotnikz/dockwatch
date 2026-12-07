@@ -216,7 +216,7 @@ export default function StatsPanel() {
     <section className="space-y-4 rounded-[28px] border border-dock-border/70 bg-dock-card/80 p-5 shadow-dock lg:p-6">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.28em] text-dock-muted">Live Runtime</p>
+          <p className="text-xs uppercase tracking-[0.14em] text-dock-muted">Live Runtime</p>
           <h3 className="mt-1 text-2xl font-bold tracking-tight text-white">Docker host telemetry</h3>
         </div>
         <div className="text-sm text-dock-muted">
@@ -256,7 +256,7 @@ export default function StatsPanel() {
       <div className="rounded-[24px] border border-dock-border/70 bg-dock-panel/55 overflow-hidden">
         <div className="flex flex-col gap-2 border-b border-dock-border/70 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-[0.22em] text-dock-muted">Container Stats</h4>
+            <h4 className="text-sm font-semibold uppercase tracking-[0.14em] text-dock-muted">Container Stats</h4>
             <p className="mt-1 text-sm text-white">
               {sortedContainers.length > 0 ? `Top consumers: ${topConsumers || 'n/a'}` : 'No active containers reported.'}
             </p>
@@ -274,9 +274,9 @@ export default function StatsPanel() {
                   <th className="hidden px-4 py-3 text-right font-medium md:table-cell">Status</th>
                   <th className="hidden px-4 py-3 text-right font-medium md:table-cell cursor-pointer group hover:text-dock-accent transition select-none" onClick={() => handleSort('mem_percent')}><SortIcon col="mem_percent"/> Mem %</th>
                   <th className="hidden px-4 py-3 text-right font-medium lg:table-cell cursor-pointer group hover:text-dock-accent transition select-none" onClick={() => handleSort('net_io')}><SortIcon col="net_io"/> Net I/O</th>
-                  <th className="hidden px-4 py-3 text-right font-medium lg:table-cell cursor-pointer group hover:text-dock-accent transition select-none" onClick={() => handleSort('block_io')}><SortIcon col="block_io"/> Block I/O</th>
-                  <th className="px-4 py-3 text-right font-medium">Check</th>
-                  <th className="px-4 py-3 text-right font-medium">Update</th>
+                  <th className="hidden px-4 py-3 text-right font-medium lg:table-cell cursor-pointer group hover:text-dock-accent transition select-none" onClick={() => handleSort('block_io')}><SortIcon col="block_io"/> <span className="whitespace-nowrap">Block I/O</span></th>
+                  <th className="px-4 py-3 text-right font-medium" title="Include this container in update checks">Check</th>
+                  <th className="px-4 py-3 text-right font-medium" title="Apply updates automatically on scheduled runs">Auto-update</th>
                 </tr>
               </thead>
               <tbody>
@@ -326,6 +326,9 @@ export default function StatsPanel() {
                         <button
                           type="button"
                           onClick={() => togglePolicy(container.name, 'check')}
+                          role="switch"
+                          aria-checked={!updateMeta[container.name].checkExcluded}
+                          aria-label={`Update check for ${container.name}`}
                           disabled={Boolean(toggling[`${container.name}:check`])}
                           className="inline-flex items-center justify-end disabled:opacity-60"
                           title={updateMeta[container.name].checkExcluded ? 'Container is excluded from update checks' : 'Container is included in update checks'}
@@ -335,7 +338,7 @@ export default function StatsPanel() {
                           </span>
                         </button>
                       ) : (
-                        <span className="text-dock-muted/70">-</span>
+                        <span className="text-xs text-dock-muted/70" title="Not part of a DockWatch stack">–</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -343,6 +346,9 @@ export default function StatsPanel() {
                         <button
                           type="button"
                           onClick={() => togglePolicy(container.name, 'auto')}
+                          role="switch"
+                          aria-checked={!updateMeta[container.name].autoUpdateExcluded}
+                          aria-label={`Automatic update for ${container.name}`}
                           disabled={Boolean(toggling[`${container.name}:auto`])}
                           className="inline-flex items-center justify-end disabled:opacity-60"
                           title={updateMeta[container.name].autoUpdateExcluded ? 'Container is excluded from automatic update runs' : 'Container is included in automatic update runs'}
@@ -352,7 +358,7 @@ export default function StatsPanel() {
                           </span>
                         </button>
                       ) : (
-                        <span className="text-dock-muted/70">-</span>
+                        <span className="text-xs text-dock-muted/70" title="Not part of a DockWatch stack">–</span>
                       )}
                     </td>
                   </tr>
@@ -381,7 +387,7 @@ export default function StatsPanel() {
 function StatCard({ label, value, sub, accent }: { label: string; value: string; sub: string; accent: string }) {
   return (
     <div className="rounded-3xl border border-dock-border/70 bg-dock-bg/26 p-4">
-      <p className="text-[11px] uppercase tracking-[0.22em] text-dock-muted">{label}</p>
+      <p className="text-xs uppercase tracking-[0.14em] text-dock-muted">{label}</p>
       <p className={`mt-3 text-3xl font-bold tracking-tight ${accent}`}>{value}</p>
       <p className="mt-1 text-sm text-dock-muted">{sub}</p>
     </div>

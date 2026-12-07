@@ -75,6 +75,19 @@ function createCorsOptions(): cors.CorsOptions {
   };
 }
 
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
@@ -96,7 +109,14 @@ export function createApp() {
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    // Browsers ignore COOP on plain HTTP and log an error for it; only send it where it applies.
+    if (req.secure || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https') {
+      res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    }
+    // The UI is fully self-contained (bundled scripts and fonts, API on the same origin).
+    // Inline styles: React style props and coloured log output. No upgrade-insecure-requests,
+    // DockWatch is usually reached over plain HTTP in the LAN.
+    res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY);
     next();
   });
 

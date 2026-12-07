@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { getStacks, getUpdates, triggerCheck, type Stack, type UpdateStatus } from '../api';
 import StatsPanel from '../components/StatsPanel';
 import { useVisibleInterval } from '../hooks/useVisibleInterval';
+import Icon from '../components/Icon';
+import PageHeader from '../components/PageHeader';
 
 export default function Dashboard() {
   const [stacks, setStacks] = useState<Stack[]>([]);
@@ -61,24 +63,22 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6 max-w-[1400px] mx-auto">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-3xl font-bold tracking-tight text-white">Dashboard</h1>
-        <div className="flex gap-2">
-            <button
-              onClick={() => navigate('/convert')}
-              className="rounded-xl border border-dock-border bg-dock-card px-4 py-2 text-sm font-semibold text-white transition hover:bg-dock-panel"
-            >
+      <PageHeader
+        eyebrow="Overview"
+        title="Dashboard"
+        description="Stacks, updates and live usage of this Docker host."
+        actions={(
+          <>
+            <button onClick={() => navigate('/convert')} className="btn-secondary">
               Docker Run Converter
             </button>
-            <button
-              onClick={handleCheckUpdates}
-              disabled={checking}
-              className="rounded-xl bg-dock-accent px-4 py-2 text-sm font-semibold text-dock-bg transition hover:bg-dock-accent/90 disabled:opacity-50"
-            >
+            <button onClick={handleCheckUpdates} disabled={checking} className="btn-primary">
+              <Icon name="update" />
               {checking ? 'Checking for updates...' : 'Check for Updates'}
             </button>
-        </div>
-      </div>
+          </>
+        )}
+      />
 
       {error ? (
         <div className="rounded-2xl border border-dock-red/30 bg-dock-red/10 p-4 text-sm text-dock-red">
@@ -117,7 +117,7 @@ export default function Dashboard() {
       {availableUpdates.length > 0 && (
         <div className="rounded-2xl border border-dock-yellow/30 bg-dock-yellow/10 p-5">
           <h2 className="text-sm font-bold text-dock-yellow mb-3 flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-dock-yellow/20 text-xs">🔔</span>
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-dock-yellow/20"><Icon name="bell" size={14} /></span>
             Updates available for the following images:
           </h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -133,7 +133,7 @@ export default function Dashboard() {
                       </span>
                     </div>
                   </div>
-                  <div className="font-mono text-[10px] text-dock-muted break-all opacity-60">
+                  <div className="font-mono text-xs text-dock-muted break-all">
                     {u.image}
                   </div>
                   {stackName && (

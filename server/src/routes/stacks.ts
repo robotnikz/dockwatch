@@ -101,6 +101,14 @@ router.put('/:name', async (req: Request<NameParams>, res: Response) => {
       res.status(400).json({ error: `Invalid YAML: ${first.message}` });
       return;
     }
+    // Resolving the document catches alias bombs ("billion laughs"): anchors that expand
+    // exponentially would otherwise reach docker compose and DockWatch's own parsers.
+    try {
+      doc.toJS({ maxAliasCount: 100 });
+    } catch (err: any) {
+      res.status(400).json({ error: `Invalid YAML: ${err?.message || 'could not be resolved'}` });
+      return;
+    }
 
     const name = req.params.name;
     const sDir = stackDir(name);
@@ -140,6 +148,10 @@ router.put('/:name', async (req: Request<NameParams>, res: Response) => {
 // Delete stack
 router.delete('/:name', async (req: Request<NameParams>, res: Response) => {
   try {
+    if (!(await stackExists(req.params.name))) {
+      res.status(404).json({ error: `Stack not found: ${req.params.name}` });
+      return;
+    }
     await deleteStack(req.params.name);
     await deleteStackHistory(req.params.name);
     removeStack(req.params.name);
