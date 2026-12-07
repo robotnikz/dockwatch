@@ -64,7 +64,7 @@ export function highlightYamlLine(line: string): string {
   const comment = hash >= 0 ? line.slice(hash) : '';
 
   let html = '';
-  const key = /^(\s*-\s*)?([A-Za-z0-9_.-]+)(\s*:)(?=\s|$)/.exec(code);
+  const key = /^(\s*(?:-\s+)?)([A-Za-z0-9_.-]+)(\s*:)(?=\s|$)/.exec(code);
   if (key) {
     html += escapeHtml(key[1] || '') + span('key', key[2]) + escapeHtml(key[3]);
     html += highlightValue(code.slice(key[0].length));

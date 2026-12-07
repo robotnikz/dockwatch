@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useId, type ReactNode } from 'react';
 
 interface AppModalProps {
   isOpen: boolean;
@@ -21,6 +21,18 @@ export default function AppModal({
   maxWidthClassName = 'max-w-2xl',
   closeOnBackdrop = true,
 }: AppModalProps) {
+  const titleId = useId();
+
+  // Escape closes the dialog like a click on the backdrop (same opt-out).
+  useEffect(() => {
+    if (!isOpen || !closeOnBackdrop) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, closeOnBackdrop, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -29,6 +41,7 @@ export default function AppModal({
       onClick={closeOnBackdrop ? onClose : undefined}
       role="dialog"
       aria-modal="true"
+      aria-labelledby={title ? titleId : undefined}
     >
       <div
         className={`w-full overflow-hidden rounded-[28px] border border-dock-border/70 bg-dock-card shadow-dock ${maxWidthClassName}`}
@@ -37,7 +50,7 @@ export default function AppModal({
         {title || subtitle ? (
           <div className="border-b border-dock-border/70 px-5 py-4">
             {subtitle ? <p className="text-xs uppercase tracking-[0.14em] text-dock-muted">{subtitle}</p> : null}
-            {title ? <h3 className="mt-1 text-xl font-bold text-white">{title}</h3> : null}
+            {title ? <h3 id={titleId} className="mt-1 text-xl font-bold text-white">{title}</h3> : null}
           </div>
         ) : null}
 
