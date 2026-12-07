@@ -40,7 +40,7 @@
 
 * 📦 **Stack Management** — Build, deploy, and manage Docker Compose stacks via a clean, intuitive web UI, including each stack's `.env` file.
 * 🕘 **Version History** — Every save keeps the previous `compose.yaml`/`.env` (last 20 per stack), restorable from the editor.
-* 📊 **Live Runtime Dashboard** — Real-time metrics for CPU, Memory, Network, Block I/O, and PIDs at a glance.
+* 📊 **Live Runtime Dashboard** — Real-time CPU, memory, network and block I/O per container, plus host load at a glance.
 * 🔄 **Smart Updates & Exclusions** — Pull and redeploy stacks or single services with one click. Optional scheduled auto-updates recreate only running services with new images. **Exclude specific containers from updates permanently with a simple toggle.**
 * 🎛️ **Visual Resource Limits** — Control CPU and **RAM limits/reservations directly from the UI** without manual YAML editing. Changes sync instantly to your `compose.yml`!
 * 💻 **Live Terminal Streaming** — View Docker Compose logs and process outputs in real-time through a responsive overlay.
@@ -66,7 +66,7 @@ curl -o docker-compose.yml https://raw.githubusercontent.com/robotnikz/dockwatch
 docker compose up -d
 ```
 
-Open **http://<SERVER-IP>:3000** in your browser (replace `<SERVER-IP>` with your server's actual IP address).
+Open **http://<SERVER-IP>:3000** in your browser (replace `<SERVER-IP>` with your server's actual IP address). The UI is built for desktop browsers; there is no dedicated phone layout.
 
 On first start, DockWatch opens a setup page to create the initial admin user.
 
@@ -104,8 +104,8 @@ services:
 | `DOCKWATCH_MAX_CONCURRENT_COMPOSE_OPS` | `3` | How many `docker compose` commands may run at the same time (operations on the same stack always run one after another) |
 | `DOCKWATCH_COMPOSE_ENV_PASSTHROUGH` | – | Comma-separated variables of the DockWatch container that `docker compose` should see (see below) |
 | `DOCKWATCH_SELF_UPDATE_ENABLED` | `true` | Set to `false` to hide the one-click self-update |
-| `DOCKWATCH_CORS_ORIGINS` | – | Comma-separated extra browser origins allowed to call the API (LAN and localhost origins are always allowed) |
-| `DOCKWATCH_CORS_ALLOW_ALL` | `false` | Set to `true` to allow any origin (not recommended) |
+| `DOCKWATCH_CORS_ORIGINS` | – | Comma-separated extra browser origins allowed to use the API, including changes. Without it, LAN and localhost origins may only read; anything that changes data is accepted only from DockWatch's own page (cross-site request protection) |
+| `DOCKWATCH_CORS_ALLOW_ALL` | `false` | Set to `true` to allow any origin, including changes (not recommended) |
 | `GITHUB_TOKEN` | – | Optional token for the DockWatch release check, avoids GitHub API rate limits |
 
 ### Stack variables (`.env`)
@@ -157,6 +157,8 @@ Behind a `docker-socket-proxy` (see [SECURITY.md](SECURITY.md)) the button is no
 
 DockWatch undergoes routine automated security checks on every pull request, including CodeQL scanning, Trivy filesystem scans, `npm audit`, Dependabot vulnerability alerts, and TypeScript type-checking. Published images are signed with [cosign](https://github.com/sigstore/cosign) — see [SECURITY.md](SECURITY.md) for verification and a hardened, socket-proxied deployment. 
 
+Built in: a login with rate-limited sign-in, protection against cross-site requests (changes are only accepted from DockWatch's own page or origins in `DOCKWATCH_CORS_ORIGINS`), a strict Content-Security-Policy, and a UI that loads nothing from third-party servers (fonts and icons are bundled).
+
 **However, mounting the Docker socket (`/var/run/docker.sock`) grants root-level execution capabilities to the container.** 
 
 **Best Practices:**
@@ -189,7 +191,7 @@ Why create another Docker interface? Here's where DockWatch fits in:
 | **Cleanup** | Prune assistant with preview, schedule and label protection | – | Manual removal of unused resources |
 | **Multiple Hosts** | Single host | Yes (agents) | Yes (agents, Edge) |
 | **Tech Stack** | React 19 + Node.js | Vue.js + Node.js | Go + TypeScript/React (migrating from AngularJS) |
-| **Learning Curve** | Extremely Intuitive | Very Low | Moderate (Higher complexity) |
+| **Learning Curve** | Low | Very Low | Moderate (Higher complexity) |
 
 *Portainer details refer to the free Community Edition. Comparison checked in October 2026.*
 

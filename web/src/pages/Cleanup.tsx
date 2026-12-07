@@ -392,7 +392,7 @@ export default function CleanupPage() {
 function StatTile({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <div className="rounded-xl border border-dock-border/60 bg-dock-bg/24 p-3">
-      <div className="text-xs uppercase tracking-[0.2em] text-dock-muted">{label}</div>
+      <div className="text-xs uppercase tracking-[0.14em] text-dock-muted">{label}</div>
       <div className={`mt-2 text-2xl font-bold ${color}`}>{value}</div>
     </div>
   );
@@ -401,7 +401,7 @@ function StatTile({ label, value, color }: { label: string; value: string; color
 function InfoCell({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-dock-border/60 bg-dock-bg/24 px-3 py-2">
-      <div className="text-xs uppercase tracking-[0.2em] text-dock-muted">{label}</div>
+      <div className="text-xs uppercase tracking-[0.14em] text-dock-muted">{label}</div>
       <div className="mt-1 text-white font-medium">{value}</div>
     </div>
   );
