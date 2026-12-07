@@ -36,7 +36,7 @@ export default function AppModal({
       >
         {title || subtitle ? (
           <div className="border-b border-dock-border/70 px-5 py-4">
-            {subtitle ? <p className="text-[11px] uppercase tracking-[0.22em] text-dock-muted">{subtitle}</p> : null}
+            {subtitle ? <p className="text-xs uppercase tracking-[0.14em] text-dock-muted">{subtitle}</p> : null}
             {title ? <h3 className="mt-1 text-xl font-bold text-white">{title}</h3> : null}
           </div>
         ) : null}

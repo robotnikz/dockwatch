@@ -1,8 +1,32 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap');
+/* Fonts are bundled (no request to Google Fonts): works offline and leaks nothing to third parties. */
+@import '@fontsource/space-grotesk/latin-400.css';
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/space-grotesk/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* One button vocabulary for the whole app (see PageHeader and the stack toolbar). */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-dock-accent text-dock-bg hover:bg-dock-accent/90;
+  }
+  .btn-secondary {
+    @apply btn border border-dock-border bg-dock-panel text-white hover:bg-dock-border;
+  }
+  .btn-danger {
+    @apply btn border border-dock-red/40 bg-dock-red/10 text-dock-red hover:bg-dock-red/20;
+  }
+  .btn-success {
+    @apply btn border border-dock-green/40 bg-dock-green/10 text-dock-green hover:bg-dock-green/20;
+  }
+}
 
 :root {
   --dock-bg: 19 20 28;

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { loginAuth, setupAuth, type AuthMe } from '../api';
+import Icon from '../components/Icon';
 
 export default function LoginPage({
   me,
@@ -8,7 +9,7 @@ export default function LoginPage({
   me: AuthMe;
   onAuthenticated: (next: AuthMe) => void;
 }) {
-  const [username, setUsername] = useState(me.username || 'admin');
+  const [username, setUsername] = useState(me.username || (me.configured ? '' : 'admin'));
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -54,7 +55,9 @@ export default function LoginPage({
     <div className="min-h-screen bg-dock-bg text-dock-text flex items-center justify-center p-6">
       <div className="w-full max-w-md rounded-2xl border border-dock-border/60 bg-dock-card/90 p-6 shadow-2xl">
         <div className="mb-5 text-center">
-          <div className="text-3xl">🐳</div>
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-300/25 bg-slate-950 text-cyan-300">
+            <Icon name="logo" size={24} />
+          </div>
           <h1 className="mt-2 text-2xl font-bold text-white">DockWatch {mode === 'setup' ? 'Setup' : 'Login'}</h1>
           <p className="mt-1 text-sm text-dock-muted">
             {mode === 'setup' ? 'Create your local admin account to protect DockWatch.' : 'Sign in to continue.'}
